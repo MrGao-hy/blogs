@@ -1,7 +1,6 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
 import { vReveal } from '@/directives/reveal'
-import AppIcon from '@/components/AppIcon.vue'
 import { works } from '@/data/site'
 
 const filter = ref('全部')
@@ -21,13 +20,7 @@ function apply(t: string) {
 
     <section class="section">
         <div v-reveal class="filters">
-            <button
-                v-for="t in tags"
-                :key="t"
-                class="chip"
-                :class="{ on: filter === t }"
-                @click="apply(t)"
-            >
+            <button v-for="t in tags" :key="t" class="chip" :class="{ on: filter === t }" @click="apply(t)">
                 {{ t }}
             </button>
         </div>
@@ -40,8 +33,8 @@ function apply(t: string) {
                 class="glass-card work"
                 :style="{ transitionDelay: i * 0.06 + 's' }"
             >
-                <div class="work-cover" :style="{ background: w.gradient }">
-                    <AppIcon class="work-icon" :name="w.icon" />
+                <div class="work-cover">
+                    <a-image :src="w.cover"></a-image>
                     <span class="work-tag">{{ w.tag }}</span>
                 </div>
                 <div class="work-body">
@@ -50,7 +43,10 @@ function apply(t: string) {
                     <div class="work-tech">
                         <span v-for="tch in w.tech" :key="tch">{{ tch }}</span>
                     </div>
-                    <a :href="w.link" class="work-link">查看详情 →</a>
+                    <span v-if="w.link.startsWith('http')">
+                        <a :href="w.link" target="_blank" class="work-link">查看详情 →</a>
+                    </span>
+                    <router-link v-else :to="w.link" class="work-link">查看详情 →</router-link>
                 </div>
             </article>
         </div>
@@ -103,39 +99,35 @@ function apply(t: string) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 22px;
-}
-.work-cover {
-    height: 160px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius) var(--radius) 0 0;
-    position: relative;
-    overflow: hidden;
-}
-.work-cover::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%);
-}
-.work-icon {
-    font-size: 58px;
-    transition: transform 0.4s;
-}
-.work:hover .work-icon {
-    transform: scale(1.15) rotate(8deg);
-}
-.work-tag {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: rgba(0, 0, 0, 0.35);
-    color: #fff;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    backdrop-filter: blur(6px);
+
+    .work-cover {
+        height: 190px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius) var(--radius) 0 0;
+        position: relative;
+        overflow: hidden;
+
+        .work-tag {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            backdrop-filter: blur(6px);
+        }
+    }
+
+    .work-cover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%);
+    }
 }
 .work-body {
     padding: 22px;

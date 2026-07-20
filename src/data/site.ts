@@ -5,8 +5,8 @@ export interface Work {
     desc: string
     tech: string[]
     link: string
-    gradient: string
-    icon: string
+    cover?: string
+    icon?: string
 }
 
 export const works: Work[] = [
@@ -16,35 +16,32 @@ export const works: Work[] = [
         desc: '给内部客服团队做的 RAG 问答系统。接入飞书文档和 Confluence，切分了 12 万条知识，首字延迟压到 800ms 以内，上线后客服工单平均处理时间下降 34%。',
         tech: ['Vue3', 'FastAPI', 'LangChain', 'PgVector'],
         link: '#',
-        gradient: 'linear-gradient(135deg,#00e5ff,#18e0c5)',
+        cover: 'linear-gradient(135deg,#00e5ff,#18e0c5)',
         icon: 'brain',
     },
     {
         title: '实时数据大屏',
-        tag: '前端 / 可视化',
+        tag: '前端 / 移动端 / 组件',
         desc: '双十一作战室用的大屏。ECharts 3D 中国地图 + Three.js 粒子，WebSocket 推流，单屏稳定跑 72 小时不掉帧，峰值并发 4000+ QPS。',
-        tech: ['Vue3', 'ECharts', 'Three.js', 'WebSocket'],
-        link: '#',
-        gradient: 'linear-gradient(135deg,#18e0c5,#3aa0ff)',
-        icon: 'chart',
+        tech: ['Vue3', 'ECharts', 'Three.js', 'SSE'],
+        link: '/screen',
+        cover: '/public/work_2.png',
     },
     {
-        title: '低代码搭建平台',
-        tag: '前端 / 引擎',
-        desc: '运营自助搭活动页的工具。基于 Schema 渲染，自定义物料 80+，双 11 期间运营自己出了 2000 多个页面，研发只负责审物料。',
-        tech: ['Vue3', 'TypeScript', 'Vite', 'Node'],
-        link: '#',
-        gradient: 'linear-gradient(135deg,#3aa0ff,#00e5ff)',
-        icon: 'puzzle',
+        title: '华玥组件库',
+        tag: '前端 / 移动端 / 组件',
+        desc: '基于 Uniapp + Vue3 + TypeScript 打造的现代化组件库，内置 80 + 高频通用组件；支持主题色一键切换、明暗模式自动适配，配套国际化多语言方案与 AI 友好型开发文档，带来极致流畅的开发体验。npm周下载 8k+',
+        tech: ['Vue3', 'TypeScript', 'Vite', 'SCSS', 'uniApp'],
+        link: 'https://www.hy-design-uni.top/',
+        cover: '/public/work_3.png',
     },
     {
-        title: '分布式任务调度',
-        tag: '后端 / 架构',
-        desc: 'Go 写的定时任务平台，替掉了原来的 xxl-job。支持 DAG 依赖和失败重试，跑了 8 万个任务，99.95% 准时，最头疼的是把跨机房时钟漂移控在 50ms 内。',
-        tech: ['Go', 'Redis', 'gRPC', 'K8s'],
-        link: '#',
-        gradient: 'linear-gradient(135deg,#00e5ff,#18e0c5)',
-        icon: 'gear',
+        title: 'HTML 制作小网页',
+        tag: '前端 / 移动端 / 组件',
+        desc: '独立开发毕业设计网站、展示型官网、趣味互动小游戏、活动营销H5。基于原生HTML、CSS3、JavaScript编写，无重型框架冗余，自适应多端，可快速交付简洁高效、交互流畅的小型网页项目。',
+        tech: ['HTML', 'Css', 'JavaScript'],
+        link: 'https://html.hy-design-uni.top/',
+        cover: '/public/work_4.png',
     },
     {
         title: 'AI 图像生成工具',
@@ -52,7 +49,7 @@ export const works: Work[] = [
         desc: '基于 SDXL + ControlNet 的内部作图工具。接了提示词增强和 LoRA 风格库，设计师出图效率提升约 3 倍，显存优化后单卡并发从 2 提到 5。',
         tech: ['Python', 'PyTorch', 'Diffusers', 'FastAPI'],
         link: '#',
-        gradient: 'linear-gradient(135deg,#18e0c5,#00e5ff)',
+        cover: 'linear-gradient(135deg,#18e0c5,#00e5ff)',
         icon: 'palette',
     },
     {
@@ -61,17 +58,8 @@ export const works: Work[] = [
         desc: '用 Yjs + WebRTC 做的在线白板。多人画笔实时同步，断网能离线编辑、上线自动合并，最难搞的是笔迹冲突合并那块逻辑。',
         tech: ['Vue3', 'Yjs', 'WebRTC', 'Canvas'],
         link: '#',
-        gradient: 'linear-gradient(135deg,#3aa0ff,#18e0c5)',
+        cover: 'linear-gradient(135deg,#3aa0ff,#18e0c5)',
         icon: 'pen',
-    },
-    {
-        title: '组件库 Nebula UI',
-        tag: '前端 / 组件库',
-        desc: '公司内部 Vue3 组件库，60+ 组件，双端自适应。沉淀了暗色主题 token 体系，被 7 个业务线接入，npm 私服周下载 2 万+。',
-        tech: ['Vue3', 'TypeScript', 'Vite', 'Sass'],
-        link: '#',
-        gradient: 'linear-gradient(135deg,#18e0c5,#00e5ff)',
-        icon: 'puzzle',
     },
     {
         title: '埋点分析平台',
@@ -79,7 +67,7 @@ export const works: Work[] = [
         desc: '从前端 SDK 到查询后端整套埋点系统。日均 3 亿条事件，ClickHouse 存储，自助查询 P95 在 1.2s，做了漏斗和留存两个核心模型。',
         tech: ['Vue3', 'Go', 'ClickHouse', 'Kafka'],
         link: '#',
-        gradient: 'linear-gradient(135deg,#00e5ff,#3aa0ff)',
+        cover: 'linear-gradient(135deg,#00e5ff,#3aa0ff)',
         icon: 'chart',
     },
 ]
@@ -137,11 +125,32 @@ export const stackGroups: StackGroup[] = [
         icon: 'monitor',
         accent: '#00e5ff',
         items: [
-            { name: 'Vue 3', level: 95, desc: 'Composition API、SSR、响应式原理，读过源码' },
-            { name: 'TypeScript', level: 92, desc: '泛型 / 条件类型 / 声明文件都写过' },
-            { name: 'Vite / Webpack', level: 88, desc: '迁移过大型项目，写过自定义插件' },
-            { name: 'Three.js / WebGL', level: 80, desc: '做过 3D 大屏和粒子效果，懂 GLSL' },
-            { name: 'ECharts', level: 90, desc: '3D 地图、自定义系列都折腾过' },
+            { name: 'Vue 3', level: 98, desc: 'Composition API、SSR、响应式原理，读过源码' },
+            {
+                name: 'UniApp',
+                level: 99,
+                desc: 'Vue3 跨端开发、easycom自动引入、小程序/App/H5三端兼容、组件库封装、分包优化',
+            },
+            { name: 'React', level: 85, desc: 'Hooks、函数组件、Next.js SSR、状态管理、高阶组件、React源码基础阅读' },
+            { name: 'TypeScript', level: 95, desc: '泛型 / 条件类型 / 声明文件都写过' },
+            { name: 'Axios', level: 92, desc: '请求拦截封装、Token鉴权、重试机制、接口统一错误处理、多服务地址适配' },
+            {
+                name: 'Vite / Webpack',
+                level: 88,
+                desc: '大型项目构建迁移、自定义插件/loader、分包策略、热更新、多环境打包配置',
+            },
+            {
+                name: 'Pinia / Vuex',
+                level: 98,
+                desc: '模块化状态管理、持久化存储、业务状态抽离、跨组件数据共享、状态持久化插件',
+            },
+            {
+                name: 'Eslint / Prettier',
+                level: 96,
+                desc: '团队统一规范、自定义校验规则、husky+lint-staged提交校验、TS/JS格式化配置',
+            },
+            { name: 'Three.js / WebGL', level: 70, desc: '做过 3D 大屏和粒子效果，懂 GLSL' },
+            { name: 'ECharts', level: 88, desc: '3D 地图、自定义系列都折腾过' },
         ],
     },
     {
@@ -149,11 +158,22 @@ export const stackGroups: StackGroup[] = [
         icon: 'wrench',
         accent: '#10b981',
         items: [
-            { name: 'Node.js', level: 88, desc: 'NestJS / Express，BFF 层常用' },
-            { name: 'Go', level: 78, desc: '写过定时任务平台和高并发服务' },
-            { name: 'Python', level: 85, desc: 'FastAPI 写 AI 后端，数据处理脚本' },
-            { name: 'PostgreSQL / Redis', level: 82, desc: '索引调优、缓存设计有实战' },
-            { name: 'ClickHouse / Kafka', level: 75, desc: '埋点平台里用得比较多' },
+            {
+                name: 'Spring Boot',
+                level: 88,
+                desc: 'JDK17开发，全局异常处理、统一返回封装、多环境配置、拦截器/过滤器',
+            },
+            {
+                name: 'MyBatis-Plus',
+                level: 95,
+                desc: '动态SQL、多表联查分页、Lambda条件构造器、主键精度处理、代码生成器',
+            },
+            { name: 'MySQL', level: 98, desc: '索引优化、事务隔离、分表思路、慢SQL排查、TinyInt/BigInt类型适配' },
+            { name: 'Redis', level: 95, desc: '缓存热点数据、分布式锁、登录信息存储、限流、消息队列简易实现' },
+            { name: 'JWT', level: 78, desc: 'RBAC权限模型、Token鉴权、接口权限过滤、门店数据隔离、多角色管控' },
+            { name: 'Spring MVC', level: 84, desc: '请求参数校验、DTO/VO转换、文件上传下载、跨域配置、接口版本管理' },
+            { name: 'Maven', level: 91, desc: '依赖冲突排查、多模块拆分、自定义打包配置、私服依赖管理' },
+            { name: 'Linux & Nginx', level: 97, desc: '服务部署、日志排查、反向代理、静态资源托管、负载均衡基础配置' },
         ],
     },
     {

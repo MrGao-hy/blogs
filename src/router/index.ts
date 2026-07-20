@@ -1,6 +1,12 @@
-﻿import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
+    {
+        path: '/screen',
+        name: 'screen',
+        component: () => import('@/views/screen/Index.vue'),
+        meta: { title: '数据大屏' },
+    },
     {
         path: '/',
         component: () => import('@/layouts/DefaultLayout.vue'),

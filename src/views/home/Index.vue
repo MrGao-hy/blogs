@@ -139,7 +139,6 @@ const contacts = [
     <!-- ===== Works preview ===== -->
     <section class="section">
         <h2 v-reveal class="section-title">做过的东西</h2>
-        <p v-reveal class="section-sub">挑几个我比较有底气的。数据都是真实的，不是编的。</p>
         <div class="grid-3">
             <article
                 v-for="(w, i) in works.slice(0, 6)"
