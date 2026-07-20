@@ -25,7 +25,7 @@ export const works: Work[] = [
         desc: '双十一作战室用的大屏。ECharts 3D 中国地图 + Three.js 粒子，WebSocket 推流，单屏稳定跑 72 小时不掉帧，峰值并发 4000+ QPS。',
         tech: ['Vue3', 'ECharts', 'Three.js', 'SSE'],
         link: '/screen',
-        cover: '/public/work_2.png',
+        cover: '/work_2.png',
     },
     {
         title: '华玥组件库',
@@ -33,7 +33,7 @@ export const works: Work[] = [
         desc: '基于 Uniapp + Vue3 + TypeScript 打造的现代化组件库，内置 80 + 高频通用组件；支持主题色一键切换、明暗模式自动适配，配套国际化多语言方案与 AI 友好型开发文档，带来极致流畅的开发体验。npm周下载 8k+',
         tech: ['Vue3', 'TypeScript', 'Vite', 'SCSS', 'uniApp'],
         link: 'https://www.hy-design-uni.top/',
-        cover: '/public/work_3.png',
+        cover: '/work_3.png',
     },
     {
         title: 'HTML 制作小网页',
@@ -41,7 +41,7 @@ export const works: Work[] = [
         desc: '独立开发毕业设计网站、展示型官网、趣味互动小游戏、活动营销H5。基于原生HTML、CSS3、JavaScript编写，无重型框架冗余，自适应多端，可快速交付简洁高效、交互流畅的小型网页项目。',
         tech: ['HTML', 'Css', 'JavaScript'],
         link: 'https://html.hy-design-uni.top/',
-        cover: '/public/work_4.png',
+        cover: '/work_4.png',
     },
     {
         title: 'AI 图像生成工具',
