@@ -147,8 +147,9 @@ const contacts = [
                 class="glass-card work"
                 :style="{ transitionDelay: i * 0.06 + 's' }"
             >
-                <div class="work-cover" :style="{ background: w.gradient }">
-                    <AppIcon class="work-icon" :name="w.icon" />
+                <div class="work-cover">
+                    <a-image :src="w.cover"></a-image>
+                    <span class="work-tag">{{ w.tag }}</span>
                 </div>
                 <div class="work-body">
                     <span class="work-tag">{{ w.tag }}</span>
@@ -157,6 +158,10 @@ const contacts = [
                     <div class="work-tech">
                         <span v-for="t in w.tech" :key="t">{{ t }}</span>
                     </div>
+                    <span v-if="w.link.startsWith('http')">
+                        <a :href="w.link" target="_blank" class="work-link">查看详情 →</a>
+                    </span>
+                    <router-link v-else :to="w.link" class="work-link">查看详情 →</router-link>
                 </div>
             </article>
         </div>
