@@ -138,7 +138,7 @@ const contacts = [
 
     <!-- ===== Works preview ===== -->
     <section class="section">
-        <h2 v-reveal class="section-title">做过的东西</h2>
+        <h2 v-reveal class="section-title">我的项目</h2>
         <div class="grid-3">
             <article
                 v-for="(w, i) in works.slice(0, 6)"
