@@ -1,33 +1,41 @@
 ﻿<script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, reactive, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
 import AppIcon from '@/components/AppIcon.vue'
-import Hero3D from '@/components/Hero3D.vue'
+import Hero3D from '@/views/home/components/Hero3D.vue'
 import { works, timeline, stackGroups } from '@/data/site'
+import WorkCard from '@/components/WorkCard.vue'
+import { queryNpmCountApi } from '@/servers/index'
+
+const { t, locale } = useI18n()
 
 // 打字机
 const typing = ref('')
 const showCursor = ref(true)
-const fullText = 'Hi, 我是 HY —— 一个 AI 全栈工程师'
 let tid = 0
 let cid = 0
 // 模拟手打：每个字符随机延迟，标点后稍作停顿
 function nextDelay(ch: string, nextCh?: string) {
     const base = 70 + Math.random() * 80
-    if ('，。；：、'.includes(ch)) return base + 240
+    if ('，。；：、'.includes(ch) || ',.;:'.includes(ch)) return base + 240
     if (ch === ' ') return base + 60
     // 偶尔来个「想一下」的停顿
     if (nextCh && Math.random() < 0.08) return base + 260
     return base
 }
+
+let fullText = computed(() => t('home.heroTyped'))
+
 function startTyping() {
     let i = 0
+    const text = fullText.value
     const step = () => {
-        typing.value = fullText.slice(0, i)
-        const ch = fullText[i - 1]
-        const next = fullText[i]
+        typing.value = text.slice(0, i)
+        const ch = text[i - 1]
+        const next = text[i]
         i++
-        if (i <= fullText.length) {
+        if (i <= text.length) {
             tid = window.setTimeout(step, nextDelay(ch, next))
         }
     }
@@ -42,12 +50,13 @@ onBeforeUnmount(() => {
     clearTimeout(tid)
     clearInterval(cid)
 })
+
 // 数字滚动
-const stats = [
-    { num: 5, suffix: '+', label: '写代码的年头' },
-    { num: 20, suffix: '+', label: '上线过的项目' },
-    { num: 12, suffix: 'k', label: '组件库周下载' },
-]
+const stats = reactive([
+    { num: new Date().getFullYear() - 2021, suffix: '+', labelKey: 'home.statYears' },
+    { num: 20, suffix: '+', labelKey: 'home.statProjects' },
+    { num: 12, suffix: '+', labelKey: 'home.statDownloads' },
+])
 const statRefs = ref<(HTMLElement | null)[]>([])
 function animateNum(el: HTMLElement, target: number, suffix: string) {
     const dur = 1200
@@ -60,7 +69,7 @@ function animateNum(el: HTMLElement, target: number, suffix: string) {
     }
     requestAnimationFrame(tick)
 }
-onMounted(() => {
+onMounted(async () => {
     statRefs.value.forEach((el, i) => {
         if (!el) return
         const io = new IntersectionObserver(entries => {
@@ -73,38 +82,38 @@ onMounted(() => {
         })
         io.observe(el)
     })
+
+    const res = await queryNpmCountApi('@hy-app/ui')
+    stats[2].num = res.downloads
 })
 
 // 工程理念
 const principles = [
-    {
-        icon: 'monitor',
-        title: '先把功能跑通',
-        desc: '不追求一步到位。先有个能用的版本，再根据真实反馈迭代，比在白板上空想强一百倍。',
-    },
-    {
-        icon: 'gear',
-        title: '性能不是玄学',
-        desc: '一个慢接口、一次多余的渲染，都会被监控抓住。量化、定位、再优化，别靠感觉调。',
-    },
-    {
-        icon: 'book',
-        title: '看源码很值',
-        desc: 'Vue / Vite / LangChain 的源码我都翻过。真遇到坑，知道底层怎么跑，排查快很多。',
-    },
-    {
-        icon: 'rocket',
-        title: 'AI 要落地',
-        desc: '不是接个 API 就叫 AI 应用。召回准不准、延迟低不低、bad case 能不能复盘，这些才难。',
-    },
+    { icon: 'monitor', titleKey: 'home.principle1Title', descKey: 'home.principle1Desc' },
+    { icon: 'gear', titleKey: 'home.principle2Title', descKey: 'home.principle2Desc' },
+    { icon: 'book', titleKey: 'home.principle3Title', descKey: 'home.principle3Desc' },
+    { icon: 'rocket', titleKey: 'home.principle4Title', descKey: 'home.principle4Desc' },
 ]
 
 // 联系方式
 const contacts = [
-    { label: 'GitHub', handle: '@MrGao-hy', href: 'https://github.com/MrGao-hy', icon: 'grid' },
-    { label: '邮箱', handle: '2036902768@qq.com', href: '2036902768@qq.com', icon: 'pencil' },
-    { label: 'CSDN', handle: '@华玥', href: 'https://blog.csdn.net/weixin_68340504?type=blog', icon: 'book' },
+    { labelKey: 'home.contactGithub', handle: '@MrGao-hy', href: 'https://github.com/MrGao-hy', icon: 'github' },
+    { labelKey: 'home.contactEmail', handle: '2036902768@qq.com', href: 'mailto:2036902768@qq.com', icon: 'mail' },
+    {
+        labelKey: 'home.contactCSDN',
+        handle: '@华玥',
+        href: 'https://blog.csdn.net/weixin_68340504?type=blog',
+        icon: 'book',
+    },
 ]
+
+// 切换语言时重新打字
+watch(locale, () => {
+    clearTimeout(tid)
+    clearInterval(cid)
+    typing.value = ''
+    startTyping()
+})
 </script>
 
 <template>
@@ -114,119 +123,96 @@ const contacts = [
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="hero-inner">
-            <div class="badge">✦ Frontend × Full-Stack × AI</div>
+            <div class="badge">{{ t('home.badge') }}</div>
             <h1 class="hero-title">
-                <span class="gradient-text">古法编码</span>
-                <span class="thin">，也</span>
-                <span class="gradient-text">折腾 AI</span>
+                <span class="gradient-text">{{ t('home.titleLeft') }}</span>
+                <span class="thin">{{ t('home.titleMid') }}</span>
+                <span class="gradient-text">{{ t('home.titleRight') }}</span>
             </h1>
             <p class="hero-typed">{{ typing }}<span class="cursor" :class="{ on: showCursor }"></span></p>
             <div class="hero-actions">
-                <router-link to="/works" class="btn btn-primary">看作品</router-link>
-                <router-link to="/stack" class="btn btn-ghost">技术栈</router-link>
-                <router-link to="/about" class="btn btn-ghost">关于我</router-link>
+                <router-link to="/works" class="btn btn-primary">{{ t('home.btnWorks') }}</router-link>
+                <router-link to="/stack" class="btn btn-ghost">{{ t('home.btnStack') }}</router-link>
+                <router-link to="/about" class="btn btn-ghost">{{ t('home.btnAbout') }}</router-link>
             </div>
             <div class="hero-stats">
-                <div v-for="s in stats" :key="s.label" class="stat">
+                <div v-for="(s, idx) in stats" :key="idx" class="stat">
                     <div ref="statRefs" class="stat-num gradient-text">0{{ s.suffix }}</div>
-                    <div class="stat-label">{{ s.label }}</div>
+                    <div class="stat-label">{{ t(s.labelKey) }}</div>
                 </div>
             </div>
         </div>
-        <div class="scroll-hint"><span></span>往下翻</div>
+        <div class="scroll-hint"><span></span>{{ t('common.scrollDown') }}</div>
     </section>
 
     <!-- ===== Works preview ===== -->
     <section class="section">
-        <h2 v-reveal class="section-title">我的项目</h2>
+        <h2 v-reveal class="section-title">{{ t('home.sectionWorks') }}</h2>
         <div class="grid-3">
-            <article
-                v-for="(w, i) in works.slice(0, 6)"
-                :key="w.title"
-                v-reveal
-                class="glass-card work"
-                :style="{ transitionDelay: i * 0.06 + 's' }"
-            >
-                <div class="work-cover">
-                    <a-image :src="w.cover"></a-image>
-                    <span class="work-tag">{{ w.tag }}</span>
-                </div>
-                <div class="work-body">
-                    <span class="work-tag">{{ w.tag }}</span>
-                    <h3>{{ w.title }}</h3>
-                    <p>{{ w.desc }}</p>
-                    <div class="work-tech">
-                        <span v-for="t in w.tech" :key="t">{{ t }}</span>
-                    </div>
-                    <span v-if="w.link.startsWith('http')">
-                        <a :href="w.link" target="_blank" class="work-link">查看详情 →</a>
-                    </span>
-                    <router-link v-else :to="w.link" class="work-link">查看详情 →</router-link>
-                </div>
-            </article>
+            <WorkCard v-for="(w, i) in works.slice(0, 6)" :key="w.title" :work="w" :index="i" />
         </div>
         <div v-reveal class="more">
-            <router-link to="/works" class="btn btn-ghost">看全部作品</router-link>
+            <router-link to="/works" class="btn btn-ghost">{{ t('home.viewAllWorks') }}</router-link>
         </div>
     </section>
 
     <!-- ===== Principles ===== -->
     <section class="section">
-        <h2 v-reveal class="section-title">我做事的方式</h2>
-        <p v-reveal class="section-sub">干了这几年，攒下来的几条实在经验。</p>
+        <h2 v-reveal class="section-title">{{ t('home.sectionPrinciples') }}</h2>
+        <p v-reveal class="section-sub">{{ t('home.principlesSub') }}</p>
         <div class="grid-4">
             <div
                 v-for="(p, i) in principles"
-                :key="p.title"
+                :key="p.titleKey"
                 v-reveal
                 class="glass-card principle"
                 :style="{ transitionDelay: i * 0.06 + 's' }"
             >
                 <div class="principle-ic"><AppIcon :name="p.icon" /></div>
-                <h3>{{ p.title }}</h3>
-                <p>{{ p.desc }}</p>
+                <h3>{{ t(p.titleKey) }}</h3>
+                <p>{{ t(p.descKey) }}</p>
             </div>
         </div>
     </section>
 
     <!-- ===== Timeline preview ===== -->
     <section class="section">
-        <h2 v-reveal class="section-title">这些年</h2>
-        <p v-reveal class="section-sub">从校招到现在，每一步都还算踏实。</p>
+        <h2 v-reveal class="section-title">{{ t('home.sectionTimeline') }}</h2>
+        <p v-reveal class="section-sub">{{ t('home.timelineSub') }}</p>
         <div class="tl-wrap">
             <div class="tl-line"></div>
             <div
-                v-for="(t, i) in timeline.slice(0, 3)"
-                :key="t.year"
+                v-for="(item, i) in timeline.slice(0, 3)"
+                :key="item.year"
                 v-reveal
                 class="tl-item"
                 :class="{ left: i % 2 === 0 }"
             >
                 <div class="tl-dot"></div>
                 <div class="tl-card glass-card">
-                    <span class="tl-year">{{ t.year }}</span>
-                    <h4>{{ t.title }}</h4>
-                    <small>{{ t.org }}</small>
-                    <p>{{ t.desc }}</p>
+                    <span class="tl-year">{{ item.year }}</span>
+                    <h4>{{ t(item.title) }}</h4>
+                    <small>{{ t(item.org) }}</small>
+                    <p>{{ t(item.desc) }}</p>
                 </div>
             </div>
         </div>
         <div v-reveal class="more">
-            <router-link to="/timeline" class="btn btn-ghost">完整时间线</router-link>
+            <router-link to="/timeline" class="btn btn-ghost">{{ t('home.viewFullTimeline') }}</router-link>
         </div>
     </section>
 
     <!-- ===== Stack preview ===== -->
     <section class="section">
-        <h2 v-reveal class="section-title">技术栈</h2>
-        <p v-reveal class="section-sub">前端为主，后端能写，AI 这两年投入很多。</p>
+        <h2 v-reveal class="section-title">{{ t('home.sectionStack') }}</h2>
+        <p v-reveal class="section-sub">{{ t('home.stackSub') }}</p>
         <div class="stack-grid">
             <div v-for="g in stackGroups" :key="g.title" v-reveal class="glass-card stack-col">
                 <div class="stack-head">
                     <span class="stack-ic" :style="{ background: g.accent + '22', color: g.accent }"
                         ><AppIcon :name="g.icon"
                     /></span>
-                    <h3>{{ g.title }}</h3>
+                    <h3>{{ t(g.title) }}</h3>
                 </div>
                 <div v-for="it in g.items.slice(0, 3)" :key="it.name" class="bar-row">
                     <div class="bar-top">
@@ -240,19 +226,19 @@ const contacts = [
             </div>
         </div>
         <div v-reveal class="more">
-            <router-link to="/stack" class="btn btn-ghost">详细技能 & AI 知识</router-link>
+            <router-link to="/stack" class="btn btn-ghost">{{ t('home.viewStackDetail') }}</router-link>
         </div>
     </section>
 
     <!-- ===== Contact ===== -->
     <section class="section">
         <div v-reveal class="glass-card cta-card">
-            <h2>聊一聊？</h2>
-            <p>不管是合作、招人，还是单纯想讨论技术，都欢迎找我。回复一般挺快的。</p>
+            <h2>{{ t('home.ctaTitle') }}</h2>
+            <p>{{ t('home.ctaDesc') }}</p>
             <div class="contacts">
-                <a v-for="c in contacts" :key="c.label" :href="c.href" class="contact-link">
+                <a v-for="c in contacts" :key="c.labelKey" :href="c.href" class="contact-link">
                     <span class="contact-ic"><AppIcon :name="c.icon" /></span>
-                    <span class="contact-label">{{ c.label }}</span>
+                    <span class="contact-label">{{ t(c.labelKey) }}</span>
                     <span class="contact-handle">{{ c.handle }}</span>
                 </a>
             </div>
@@ -269,7 +255,7 @@ const contacts = [
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    padding: 80px 24px 40px;
+    padding: 40px 24px 80px;
 }
 .orb {
     position: absolute;
@@ -298,7 +284,7 @@ const contacts = [
     position: relative;
     z-index: 2;
     text-align: center;
-    max-width: 820px;
+    max-width: 80vw;
 }
 .badge {
     display: inline-block;
@@ -472,66 +458,6 @@ const contacts = [
 .more {
     text-align: center;
     margin-top: 36px;
-}
-
-/* ===== Work card ===== */
-.work-cover {
-    height: 150px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius) var(--radius) 0 0;
-    position: relative;
-    overflow: hidden;
-}
-.work-cover::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%);
-}
-.work-icon {
-    font-size: 56px;
-    color: #fff;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
-    transition: transform 0.4s;
-}
-.work:hover .work-icon {
-    transform: scale(1.15) rotate(8deg);
-}
-.work-body {
-    padding: 20px;
-}
-.work-tag {
-    font-size: 12px;
-    color: var(--accent);
-    background: var(--accent-bg);
-    padding: 3px 10px;
-    border-radius: 999px;
-}
-.work-body h3 {
-    margin: 12px 0 8px;
-    color: var(--text-h);
-    font-size: 19px;
-}
-.work-body p {
-    margin: 0 0 14px;
-    color: var(--text);
-    font-size: 13.5px;
-    line-height: 1.7;
-}
-.work-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.work-tech span {
-    font-size: 11px;
-    color: var(--text-mute);
-    border: 1px solid var(--border);
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-family: var(--mono);
 }
 
 /* ===== Principles ===== */

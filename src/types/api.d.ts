@@ -26,4 +26,11 @@ declare namespace API {
         type: string
         coordinates: number[][][]
     }
+
+    interface INpmPoint {
+        downloads: number
+        end: string
+        package: string
+        start: string
+    }
 }

@@ -1,35 +1,38 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
 import { timeline } from '@/data/site'
+
+const { t } = useI18n()
 </script>
 
 <template>
     <section class="hero-sm">
-        <h1 v-reveal class="gradient-text">这些年</h1>
-        <p v-reveal>从前端切图仔到全栈AI工程师，每一步都还算踏实。</p>
+        <h1 v-reveal class="gradient-text">{{ t('timeline.title') }}</h1>
+        <p v-reveal>{{ t('timeline.subtitle') }}</p>
     </section>
 
     <section class="section tl-section">
         <ol class="timeline">
             <li
-                v-for="(t, i) in timeline"
-                :key="t.year"
+                v-for="(item, i) in timeline"
+                :key="item.year"
                 v-reveal
                 class="tl-node"
                 :style="{ transitionDelay: i * 0.08 + 's' }"
             >
                 <div class="tl-rail">
                     <span class="tl-dot"></span>
-                    <span class="tl-year">{{ t.year }}</span>
+                    <span class="tl-year">{{ item.year }}</span>
                 </div>
                 <div class="tl-card glass-card">
                     <div class="tl-head">
-                        <h3>{{ t.title }}</h3>
-                        <span class="tl-org">{{ t.org }}</span>
+                        <h3>{{ t(item.title) }}</h3>
+                        <span class="tl-org">{{ t(item.org) }}</span>
                     </div>
-                    <p>{{ t.desc }}</p>
+                    <p>{{ t(item.desc) }}</p>
                     <div class="tl-tags">
-                        <span v-for="tag in t.tags" :key="tag">{{ tag }}</span>
+                        <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
                     </div>
                 </div>
             </li>
@@ -118,7 +121,9 @@ import { timeline } from '@/data/site'
     background: var(--bg);
     border: 3px solid var(--accent);
     box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.12);
-    transition: box-shadow 0.3s, transform 0.3s;
+    transition:
+        box-shadow 0.3s,
+        transform 0.3s;
     z-index: 2;
 }
 

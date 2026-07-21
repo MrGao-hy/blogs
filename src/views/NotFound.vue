@@ -1,6 +1,8 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const router = useRouter()
 const seconds = ref(5)
 let timer = 0
@@ -18,9 +20,9 @@ onMounted(() => {
 <template>
     <section class="nf">
         <div class="nf-code gradient-text">404</div>
-        <h1>这页走丢了</h1>
-        <p>地址可能拼错了，或者这个页面还没做。{{ seconds }} 秒后带你回首页。</p>
-        <router-link to="/" class="back">← 回首页</router-link>
+        <h1>{{ t('notFound.title') }}</h1>
+        <p>{{ t('notFound.desc') }} {{ t('notFound.countdown', { s: seconds }) }}</p>
+        <router-link to="/" class="back">{{ t('common.backHome') }}</router-link>
     </section>
 </template>
 

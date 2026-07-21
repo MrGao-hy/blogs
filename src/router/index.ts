@@ -1,11 +1,12 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
 const routes: RouteRecordRaw[] = [
     {
         path: '/screen',
         name: 'screen',
         component: () => import('@/views/screen/Index.vue'),
-        meta: { title: '数据大屏' },
+        meta: { titleKey: 'screen.title' },
     },
     {
         path: '/',
@@ -15,37 +16,37 @@ const routes: RouteRecordRaw[] = [
                 path: '',
                 name: 'home',
                 component: () => import('@/views/home/Index.vue'),
-                meta: { title: '首页' },
+                meta: { titleKey: 'nav.home' },
             },
             {
                 path: '/works',
                 name: 'works',
                 component: () => import('@/views/works/Index.vue'),
-                meta: { title: '作品' },
+                meta: { titleKey: 'nav.works' },
             },
             {
                 path: '/timeline',
                 name: 'timeline',
                 component: () => import('@/views/timeline/Index.vue'),
-                meta: { title: '时间线' },
+                meta: { titleKey: 'nav.timeline' },
             },
             {
                 path: '/stack',
                 name: 'stack',
                 component: () => import('@/views/stack/Index.vue'),
-                meta: { title: '技术栈' },
+                meta: { titleKey: 'nav.stack' },
             },
             {
                 path: '/about',
                 name: 'about',
                 component: () => import('@/views/about/Index.vue'),
-                meta: { title: '关于' },
+                meta: { titleKey: 'nav.about' },
             },
             {
                 path: '/:pathMatch(.*)*',
                 name: 'not-found',
                 component: () => import('@/views/NotFound.vue'),
-                meta: { title: '页面走丢了' },
+                meta: { titleKey: 'notFound.title' },
             },
         ],
     },
@@ -64,7 +65,13 @@ const router = createRouter({
 
 router.afterEach(to => {
     const base = 'HY · Blog'
-    document.title = to.meta.title ? `${to.meta.title} | ${base}` : base
+    const titleKey = to.meta.titleKey as string | undefined
+    if (titleKey) {
+        const { t } = useI18n()
+        document.title = `${t(titleKey)} | ${base}`
+    } else {
+        document.title = base
+    }
 })
 
 export default router

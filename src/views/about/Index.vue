@@ -1,6 +1,10 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
 import AppIcon from '@/components/AppIcon.vue'
+
+const { t } = useI18n()
 
 interface Fact {
     k: string
@@ -9,21 +13,23 @@ interface Fact {
 }
 
 const facts: Fact[] = [
-    { k: '坐标', v: '合肥 / 远程都行' },
-    { k: '当前', v: '高级前端 + AI 应用方向' },
-    { k: '擅长', v: 'Vue 全家桶、可视化' },
-    { k: '开源', v: '华玥组件库', link: 'https://www.hy-design-uni.top' },
-    { k: '状态', v: '持续摸鱼中' },
-    { k: '兴趣', v: '旅游、王者荣耀' },
+    { k: 'about.factLocation', v: 'about.factLocationVal' },
+    { k: 'about.factCurrent', v: 'about.factCurrentVal' },
+    { k: 'about.factStrength', v: 'about.factStrengthVal' },
+    { k: 'about.factOpenSource', v: 'about.factOpenSourceVal', link: 'https://www.hy-design-uni.top' },
+    { k: 'about.factStatus', v: 'about.factStatusVal' },
+    { k: 'about.factHobby', v: 'about.factHobbyVal' },
 ]
+
+const nowItems = computed(() => [t('about.now1'), t('about.now2'), t('about.now3')])
 
 const stack = ['Vue', 'React', 'TypeScript', 'Vite', 'Pinia', 'ECharts', 'Three.js', 'Node', 'Java', 'MySQL', 'Redis']
 </script>
 
 <template>
     <section class="hero-sm">
-        <h1 v-reveal class="gradient-text">关于我</h1>
-        <p v-reveal>几句话讲清楚我是谁、在做什么。</p>
+        <h1 v-reveal class="gradient-text">{{ t('about.title') }}</h1>
+        <p v-reveal>{{ t('about.subtitle') }}</p>
     </section>
 
     <section class="section narrow">
@@ -32,19 +38,10 @@ const stack = ['Vue', 'React', 'TypeScript', 'Vite', 'Pinia', 'ECharts', 'Three.
                 <span class="gradient-text">HY</span>
             </div>
             <div class="about-text">
-                <p>
-                    我是 HY，一个写了 6 年多代码的工程师。最早做 Vue
-                    后台，后来慢慢往全栈和可视化扩，最近两年把大半精力投到了 AI 应用上。
-                </p>
-                <p>
-                    比起追新框架，我更喜欢把一件事做透：把一个慢接口优化到毫秒级、把组件库打磨到团队都爱用、把 RAG
-                    的召回率一点点抠上去。这些事情不性感，但真上线了是真的有用。
-                </p>
-                <p>
-                    工作之外我喜欢读源码——Vue 的响应式、Vite 的预构建、LangChain
-                    的链式编排，都翻过。遇到问题能往底层看一眼，心里会踏实很多。
-                </p>
-                <p>这个博客是我自己手写的，没用任何模板。如果你也在折腾前端或者 AI，欢迎找我聊聊。</p>
+                <p>{{ t('about.intro1') }}</p>
+                <p>{{ t('about.intro2') }}</p>
+                <p>{{ t('about.intro3') }}</p>
+                <p>{{ t('about.intro4') }}</p>
             </div>
         </div>
 
@@ -58,27 +55,25 @@ const stack = ['Vue', 'React', 'TypeScript', 'Vite', 'Pinia', 'ECharts', 'Three.
                 :target="f.link ? '_blank' : undefined"
                 :rel="f.link ? 'noopener noreferrer' : undefined"
             >
-                <span class="fact-k">{{ f.k }}</span>
+                <span class="fact-k">{{ t(f.k) }}</span>
                 <div class="fact-v">
-                    <span>{{ f.v }}</span>
+                    <span>{{ t(f.v) }}</span>
                     <AppIcon v-if="f.link" name="link" class="fact-link-icon" />
                 </div>
             </component>
         </div>
 
         <div v-reveal class="stack-cloud">
-            <h3>日常技术栈</h3>
+            <h3>{{ t('about.dailyStack') }}</h3>
             <div class="chips">
                 <span v-for="s in stack" :key="s" class="chip">{{ s }}</span>
             </div>
         </div>
 
         <div v-reveal class="glass-card now-card">
-            <h3><AppIcon name="rocket" /> 现在在做什么</h3>
+            <h3><AppIcon name="rocket" /> {{ t('about.nowTitle') }}</h3>
             <ul>
-                <li>打造一个人的公司，开发一款爆款小程序</li>
-                <li>持续维护开源项目“华玥组件库”</li>
-                <li>坚持创作技术内容，通过博客、短视频分享开发实战经验</li>
+                <li v-for="item in nowItems" :key="item">{{ item }}</li>
             </ul>
         </div>
     </section>

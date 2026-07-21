@@ -1,13 +1,21 @@
 ﻿<script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
 const open = ref(false)
+
 const links = [
-    { to: '/', label: '首页', exact: true },
-    { to: '/works', label: '作品', exact: false },
-    { to: '/timeline', label: '时间线', exact: false },
-    { to: '/stack', label: '技术栈', exact: false },
-    { to: '/about', label: '关于', exact: false },
+    { to: '/', label: 'nav.home', exact: true },
+    { to: '/works', label: 'nav.works', exact: false },
+    { to: '/timeline', label: 'nav.timeline', exact: false },
+    { to: '/stack', label: 'nav.stack', exact: false },
+    { to: '/about', label: 'nav.about', exact: false },
 ]
+
+function toggleLang() {
+    locale.value = locale.value === 'zh-CN' ? 'en-US' : 'zh-CN'
+    localStorage.setItem('lang', locale.value)
+}
 </script>
 
 <template>
@@ -23,15 +31,10 @@ const links = [
             </button>
 
             <nav class="links" :class="{ on: open }">
-                <router-link
-                    v-for="l in links"
-                    :key="l.to"
-                    :to="l.to"
-                    class="link"
-                    @click="open = false"
-                >
-                    {{ l.label }}
+                <router-link v-for="l in links" :key="l.to" :to="l.to" class="link" @click="open = false">
+                    {{ t(l.label) }}
                 </router-link>
+                <button class="link lang-btn" @click="toggleLang">{{ t('common.switchLang') }}</button>
             </nav>
         </div>
     </header>
@@ -83,8 +86,20 @@ const links = [
     color: var(--text);
     border-radius: 10px;
     font-size: 14px;
-    transition: color 0.2s, background 0.2s;
+    transition:
+        color 0.2s,
+        background 0.2s;
     cursor: pointer;
+}
+.lang-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-weight: 600;
+}
+.lang-btn:hover {
+    border-color: var(--accent);
+    background: rgba(0, 229, 255, 0.06);
 }
 .link::after {
     content: '';
@@ -122,7 +137,9 @@ const links = [
     height: 2px;
     background: var(--text-h);
     border-radius: 2px;
-    transition: transform 0.3s, opacity 0.3s;
+    transition:
+        transform 0.3s,
+        opacity 0.3s;
 }
 .burger.on span:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
@@ -151,7 +168,9 @@ const links = [
         transform: translateY(-10px);
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.25s, transform 0.25s;
+        transition:
+            opacity 0.25s,
+            transform 0.25s;
     }
     .links.on {
         opacity: 1;

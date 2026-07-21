@@ -1,26 +1,38 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { socials } from '@/data/site'
+import IconMap from '@/data/icon'
+
+const { t } = useI18n()
 const year = new Date().getFullYear()
-const socials = [
-    { label: 'GitHub', href: 'https://github.com', icon: '⌥' },
-    { label: 'Email', href: 'mailto:hi@example.com', icon: '✉' },
-    { label: 'Blog', href: '/', icon: '✦' },
-]
+
+function isMail(href: string) {
+    return href.includes('mailto:')
+}
 </script>
 
 <template>
     <footer class="footer">
         <div class="f-inner">
-            <div class="f-brand">
-                <span class="gradient-text">HY.dev</span>
-                <p>构建有温度的代码 · 探索 AI 与全栈的边界</p>
+            <div class="f-left">
+                <span class="gradient-text f-name">HY.dev</span>
+                <span class="f-sep">·</span>
+                <span class="f-copy">{{ t('footer.copy', { year }) }}</span>
             </div>
-            <div class="f-social">
-                <a v-for="s in socials" :key="s.label" :href="s.href" target="_blank" rel="noopener">
-                    <span class="ic">{{ s.icon }}</span>{{ s.label }}
+            <div class="f-right">
+                <a
+                    v-for="s in socials"
+                    :key="s.label"
+                    :href="s.href"
+                    :target="isMail(s.href) ? undefined : '_blank'"
+                    :rel="isMail(s.href) ? undefined : 'noopener'"
+                    class="f-link"
+                >
+                    <component :is="IconMap[s.icon]"></component>
+                    <span>{{ s.label }}</span>
                 </a>
             </div>
         </div>
-        <div class="f-copy">© {{ year }} HY · Crafted with Vue 3 & TypeScript</div>
     </footer>
 </template>
 
@@ -36,51 +48,66 @@ const socials = [
 .f-inner {
     max-width: 1180px;
     margin: 0 auto;
-    padding: 48px 24px 24px;
+    padding: 20px 24px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 24px;
-}
-.f-brand span {
-    font-family: var(--heading);
-    font-size: 22px;
-    font-weight: 900;
-}
-.f-brand p {
-    margin: 8px 0 0;
-    color: var(--text-mute);
-    font-size: 13px;
-}
-.f-social {
-    display: flex;
     gap: 12px;
-    flex-wrap: wrap;
 }
-.f-social a {
-    display: inline-flex;
+.f-left {
+    display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 16px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text);
-    font-size: 13px;
-    transition: all 0.25s;
 }
-.f-social a:hover {
-    border-color: var(--border-glow);
-    color: var(--text-h);
-    box-shadow: var(--shadow-glow);
+.f-name {
+    font-family: var(--heading);
+    font-size: 16px;
+    font-weight: 900;
 }
-.ic {
-    color: var(--accent);
-}
-.f-copy {
-    text-align: center;
-    padding: 18px;
+.f-sep {
     color: var(--text-mute);
     font-size: 12px;
-    border-top: 1px solid var(--border);
+}
+.f-copy {
+    color: var(--text-mute);
+    font-size: 12px;
+}
+.f-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.f-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    .app-icon {
+        color: var(--accent);
+        opacity: 0.6;
+        transition: opacity 0.2s;
+    }
+    &:hover {
+        background: rgba(0, 229, 255, 0.06);
+        color: var(--accent);
+        .app-icon {
+            opacity: 1;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .f-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 24px;
+    }
 }
 </style>

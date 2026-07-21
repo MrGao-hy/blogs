@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, reactive, nextTick } from 'vue'
-import Globe3D from '@/components/screen/Globe3D.vue'
+import { onMounted, onBeforeUnmount, ref, reactive, nextTick, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Globe3D from '@/views/screen/components/Globe3D.vue'
 import * as echarts from 'echarts'
+
+const { t, locale } = useI18n()
 
 // 当前时间
 const clock = ref('')
@@ -9,10 +12,10 @@ let clockTimer = 0
 
 // 指标跳动动画
 const stats = reactive([
-    { label: '项目交付', value: 0, target: 42 },
-    { label: '代码提交', value: 0, target: 3680 },
-    { label: '技术栈', value: 0, target: 18 },
-    { label: '合作团队', value: 0, target: 26 },
+    { label: computed(() => t('screen.projectDelivered')), value: 0, target: 42 },
+    { label: computed(() => t('screen.codeCommits')), value: 0, target: 3680 },
+    { label: computed(() => t('screen.techStack')), value: 0, target: 18 },
+    { label: computed(() => t('screen.teamCollab')), value: 0, target: 26 },
 ])
 
 // chart 实例引用
@@ -40,9 +43,13 @@ function animateNumber(item: { value: number; target: number }, duration = 2000)
 function updateClock() {
     const d = new Date()
     clock.value =
-        d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }) +
+        d.toLocaleDateString(locale.value === 'zh-CN' ? 'zh-CN' : 'en-US', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        }) +
         '  ' +
-        d.toLocaleTimeString('zh-CN', { hour12: false })
+        d.toLocaleTimeString(locale.value === 'zh-CN' ? 'zh-CN' : 'en-US', { hour12: false })
 }
 
 // ============ 公共图表主题色 ============
@@ -62,7 +69,7 @@ const C = {
 function initCharts() {
     // ---- 趋势折线图 ----
     const trend = echarts.init(trendEl.value!)
-    const trendMonths = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+    const trendMonths = t('screen.months')
     trend.setOption({
         tooltip: {
             trigger: 'axis',
@@ -71,7 +78,7 @@ function initCharts() {
             textStyle: { color: C.text, fontSize: 12 },
         },
         legend: {
-            data: ['提交量', '合并请求'],
+            data: [t('screen.commits'), t('screen.mergeRequests')],
             top: 4,
             right: 0,
             textStyle: { color: C.text, fontSize: 11 },
@@ -138,12 +145,12 @@ function initCharts() {
         },
         radar: {
             indicator: [
-                { name: '前端', max: 100 },
-                { name: '后端', max: 100 },
-                { name: 'AI', max: 100 },
-                { name: '可视化', max: 100 },
-                { name: '工程化', max: 100 },
-                { name: '架构', max: 100 },
+                { name: t('screen.radarFrontend'), max: 100 },
+                { name: t('screen.radarBackend'), max: 100 },
+                { name: t('screen.radarAI'), max: 100 },
+                { name: t('screen.radarVisualization'), max: 100 },
+                { name: t('screen.radarEngineering'), max: 100 },
+                { name: t('screen.radarArchitecture'), max: 100 },
             ],
             shape: 'polygon',
             splitNumber: 4,
@@ -284,11 +291,11 @@ function initCharts() {
                 emphasis: { label: { show: false } },
                 itemStyle: { borderColor: 'rgba(7,11,22,0.6)', borderWidth: 2 },
                 data: [
-                    { value: 42, name: '前端项目', itemStyle: { color: C.cyan } },
-                    { value: 28, name: '全栈项目', itemStyle: { color: C.teal } },
-                    { value: 18, name: 'AI 项目', itemStyle: { color: C.purple } },
-                    { value: 8, name: '后端项目', itemStyle: { color: C.blue } },
-                    { value: 4, name: '其他', itemStyle: { color: 'rgba(0,229,255,0.3)' } },
+                    { value: 42, name: t('screen.frontendProject'), itemStyle: { color: C.cyan } },
+                    { value: 28, name: t('screen.fullstackProject'), itemStyle: { color: C.teal } },
+                    { value: 18, name: t('screen.aiProject'), itemStyle: { color: C.purple } },
+                    { value: 8, name: t('screen.backendProject'), itemStyle: { color: C.blue } },
+                    { value: 4, name: t('screen.otherProject'), itemStyle: { color: 'rgba(0,229,255,0.3)' } },
                 ],
                 animationType: 'expansion',
                 animationDuration: 2000,
@@ -300,11 +307,11 @@ function initCharts() {
     // ---- 排行榜 ----
     const rank = echarts.init(rankEl.value)
     const rankData = [
-        { name: '企业知识库问答', val: 98, tech: 'RAG + Vue3' },
-        { name: '华玥组件库', val: 92, tech: 'UniApp + TS' },
-        { name: '实时数据大屏', val: 88, tech: 'Three.js + ECharts' },
-        { name: '分布式任务调度', val: 85, tech: 'Go + gRPC' },
-        { name: '埋点分析平台', val: 82, tech: 'ClickHouse + Kafka' },
+        { name: t('screen.rankWork1'), val: 98, tech: 'RAG + Vue3' },
+        { name: t('screen.rankWork2'), val: 92, tech: 'UniApp + TS' },
+        { name: t('screen.rankWork3'), val: 88, tech: 'Three.js + ECharts' },
+        { name: t('screen.rankWork4'), val: 85, tech: 'Go + gRPC' },
+        { name: t('screen.rankWork5'), val: 82, tech: 'ClickHouse + Kafka' },
     ].sort((a, b) => a.val - b.val)
     rank.setOption({
         tooltip: {
@@ -404,7 +411,7 @@ onBeforeUnmount(() => {
             </div>
             <div class="header-center">
                 <h1 class="header-title">HY · DEV DASHBOARD</h1>
-                <p class="header-sub">全栈工程师能力图谱 & 项目数据概览</p>
+                <p class="header-sub">{{ t('screen.subtitle') }}</p>
             </div>
             <div class="header-right">
                 <span class="header-clock">{{ clock }}</span>
@@ -418,7 +425,7 @@ onBeforeUnmount(() => {
                 <div class="panel">
                     <div class="panel-head">
                         <span class="panel-dot"></span>
-                        <span class="panel-label">年度提交趋势</span>
+                        <span class="panel-label">{{ t('screen.commitTrend') }}</span>
                     </div>
                     <div ref="trendEl" class="chart-box chart-trend"></div>
                 </div>
@@ -443,7 +450,7 @@ onBeforeUnmount(() => {
                 <div class="globe-area">
                     <Globe3D />
                     <div class="globe-labels">
-                        <span class="globe-tag">全球协作网络</span>
+                        <span class="globe-tag">{{ t('screen.globalNetwork') }}</span>
                     </div>
                 </div>
                 <!-- 底部数据指标 -->
@@ -474,7 +481,7 @@ onBeforeUnmount(() => {
                 <div class="panel">
                     <div class="panel-head">
                         <span class="panel-dot"></span>
-                        <span class="panel-label">核心项目排行</span>
+                        <span class="panel-label">{{ t('screen.projectRank') }}</span>
                     </div>
                     <div ref="rankEl" class="chart-box chart-rank"></div>
                 </div>

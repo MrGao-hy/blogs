@@ -1,54 +1,38 @@
-﻿<script setup lang="ts">
-import { ref } from 'vue'
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
 import { works } from '@/data/site'
+import WorkCard from '@/components/WorkCard.vue'
 
-const filter = ref('全部')
-const tags = ['全部', ...Array.from(new Set(works.map(w => w.tag)))]
+const { t } = useI18n()
+const defaultAll = computed(() => t('common.all'))
+const filter = ref(defaultAll.value)
+console.log(works)
+
+const tags = computed(() => [defaultAll.value, ...Array.from(new Set(works.map(w => w.tag)))])
 const filtered = ref(works)
-function apply(t: string) {
-    filter.value = t
-    filtered.value = t === '全部' ? works : works.filter(w => w.tag === t)
+function apply(tag: string) {
+    filter.value = tag
+    filtered.value = tag === defaultAll.value ? works : works.filter(w => w.tag === tag)
 }
 </script>
 
 <template>
     <section class="hero-sm">
-        <h1 v-reveal class="gradient-text">作品展示</h1>
-        <p v-reveal>每一个项目，都是一次从想法到交付的完整旅程。</p>
+        <h1 v-reveal class="gradient-text">{{ t('works.title') }}</h1>
+        <p v-reveal>{{ t('works.subtitle') }}</p>
     </section>
 
     <section class="section">
         <div v-reveal class="filters">
-            <button v-for="t in tags" :key="t" class="chip" :class="{ on: filter === t }" @click="apply(t)">
-                {{ t }}
+            <button v-for="tag in tags" :key="tag" class="chip" :class="{ on: filter === tag }" @click="apply(tag)">
+                {{ t(tag) }}
             </button>
         </div>
 
         <div class="grid-3">
-            <article
-                v-for="(w, i) in filtered"
-                :key="w.title"
-                v-reveal
-                class="glass-card work"
-                :style="{ transitionDelay: i * 0.06 + 's' }"
-            >
-                <div class="work-cover">
-                    <a-image :src="w.cover"></a-image>
-                    <span class="work-tag">{{ w.tag }}</span>
-                </div>
-                <div class="work-body">
-                    <h3>{{ w.title }}</h3>
-                    <p>{{ w.desc }}</p>
-                    <div class="work-tech">
-                        <span v-for="tch in w.tech" :key="tch">{{ tch }}</span>
-                    </div>
-                    <span v-if="w.link.startsWith('http')">
-                        <a :href="w.link" target="_blank" class="work-link">查看详情 →</a>
-                    </span>
-                    <router-link v-else :to="w.link" class="work-link">查看详情 →</router-link>
-                </div>
-            </article>
+            <WorkCard v-for="(w, i) in filtered" :key="w.title" :work="w" :index="i"></WorkCard>
         </div>
     </section>
 </template>
@@ -99,69 +83,5 @@ function apply(t: string) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 22px;
-
-    .work-cover {
-        height: 190px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius) var(--radius) 0 0;
-        position: relative;
-        overflow: hidden;
-
-        .work-tag {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: rgba(0, 0, 0, 0.35);
-            color: #fff;
-            font-size: 11px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            backdrop-filter: blur(6px);
-        }
-    }
-
-    .work-cover::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.3), transparent 50%);
-    }
-}
-.work-body {
-    padding: 22px;
-}
-.work-body h3 {
-    color: var(--text-h);
-    margin: 0 0 10px;
-    font-size: 19px;
-}
-.work-body p {
-    color: var(--text);
-    font-size: 13.5px;
-    margin: 0 0 14px;
-}
-.work-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
-}
-.work-tech span {
-    font-size: 11px;
-    color: var(--text-mute);
-    border: 1px solid var(--border);
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-family: var(--mono);
-}
-.work-link {
-    color: var(--accent);
-    font-size: 13px;
-    font-weight: 600;
-}
-.work-link:hover {
-    color: var(--text-h);
 }
 </style>

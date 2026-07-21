@@ -1,43 +1,44 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
 import AppIcon from '@/components/AppIcon.vue'
 import { stackGroups, aiTopics } from '@/data/site'
+
+const { t } = useI18n()
 </script>
 
 <template>
     <section class="hero-sm">
-        <h1 v-reveal class="gradient-text">技术栈</h1>
-        <p v-reveal>前端 · 后端 · AI，持续进化的工程能力图谱。</p>
+        <h1 v-reveal class="gradient-text">{{ t('stack.title') }}</h1>
+        <p v-reveal>{{ t('stack.subtitle') }}</p>
     </section>
 
     <section class="section">
         <div class="stack-grid">
-            <div
-                v-for="g in stackGroups"
-                :key="g.title"
-                v-reveal
-                class="glass-card stack-col"
-            >
+            <div v-for="g in stackGroups" :key="g.title" v-reveal class="glass-card stack-col">
                 <div class="stack-head">
-                    <span class="stack-ic" :style="{ background: g.accent + '22', color: g.accent }"><AppIcon :name="g.icon" /></span>
-                    <h3>{{ g.title }}</h3>
+                    <span class="stack-ic" :style="{ background: g.accent + '22', color: g.accent }"
+                        ><AppIcon :name="g.icon"
+                    /></span>
+                    <h3>{{ t(g.title) }}</h3>
                 </div>
                 <div v-for="it in g.items" :key="it.name" class="bar-row">
                     <div class="bar-top">
-                        <span>{{ it.name }}</span><span>{{ it.level }}%</span>
+                        <span>{{ it.name }}</span
+                        ><span>{{ it.level }}%</span>
                     </div>
                     <div class="bar">
                         <div class="bar-fill" :style="{ width: it.level + '%', background: g.accent }"></div>
                     </div>
-                    <div class="bar-desc">{{ it.desc }}</div>
+                    <div class="bar-desc">{{ t(it.desc) }}</div>
                 </div>
             </div>
         </div>
     </section>
 
     <section class="section">
-        <h2 v-reveal class="section-title">AI 知识图谱</h2>
-        <p v-reveal class="section-sub">把前沿 AI 能力落地到真实产品。</p>
+        <h2 v-reveal class="section-title">{{ t('stack.aiTitle') }}</h2>
+        <p v-reveal class="section-sub">{{ t('stack.aiSubtitle') }}</p>
         <div class="ai-grid">
             <article
                 v-for="(a, i) in aiTopics"
@@ -47,10 +48,10 @@ import { stackGroups, aiTopics } from '@/data/site'
                 :style="{ transitionDelay: i * 0.06 + 's' }"
             >
                 <div class="ai-ic"><AppIcon :name="a.icon" /></div>
-                <h3>{{ a.title }}</h3>
-                <p class="ai-desc">{{ a.desc }}</p>
+                <h3>{{ t(a.title) }}</h3>
+                <p class="ai-desc">{{ t(a.desc) }}</p>
                 <ul>
-                    <li v-for="p in a.points" :key="p">{{ p }}</li>
+                    <li v-for="p in a.points" :key="p">{{ t(p) }}</li>
                 </ul>
             </article>
         </div>
