@@ -1,8 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
 const open = ref(false)
+const isZh = ref(locale.value === 'zh-CN')
 
 const links = [
     { to: '/', label: 'nav.home', exact: true },
@@ -13,7 +14,8 @@ const links = [
 ]
 
 function toggleLang() {
-    locale.value = locale.value === 'zh-CN' ? 'en-US' : 'zh-CN'
+    isZh.value = !isZh.value
+    locale.value = isZh.value ? 'zh-CN' : 'en-US'
     localStorage.setItem('lang', locale.value)
 }
 </script>
@@ -34,7 +36,32 @@ function toggleLang() {
                 <router-link v-for="l in links" :key="l.to" :to="l.to" class="link" @click="open = false">
                     {{ t(l.label) }}
                 </router-link>
-                <button class="link lang-btn" @click="toggleLang">{{ t('common.switchLang') }}</button>
+                <button
+                    class="lang-switch"
+                    :class="{ zh: isZh }"
+                    @click="toggleLang"
+                    :title="isZh ? 'Switch to English' : '切换中文'"
+                >
+                    <svg
+                        class="lang-globe"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20" />
+                        <path
+                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10A15.3 15.3 0 0 1 12 2z"
+                        />
+                    </svg>
+                    <span class="lang-slider">
+                        <span class="lang-option en">EN</span>
+                        <span class="lang-option zh">中</span>
+                    </span>
+                </button>
             </nav>
         </div>
     </header>
@@ -51,7 +78,7 @@ function toggleLang() {
     border-bottom: 1px solid var(--border);
 }
 .nav-inner {
-    max-width: 1180px;
+    max-width: 98vw;
     margin: 0 auto;
     padding: 14px 24px;
     display: flex;
@@ -91,15 +118,83 @@ function toggleLang() {
         background 0.2s;
     cursor: pointer;
 }
-.lang-btn {
-    background: none;
+.lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
     border: 1px solid var(--border);
-    color: var(--accent);
-    font-weight: 600;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+    transition:
+        border-color 0.3s,
+        background 0.3s;
+    outline: none;
 }
-.lang-btn:hover {
-    border-color: var(--accent);
-    background: rgba(0, 229, 255, 0.06);
+.lang-switch:hover {
+    border-color: rgba(0, 229, 255, 0.3);
+    background: rgba(0, 229, 255, 0.04);
+}
+.lang-globe {
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+    opacity: 0.8;
+    transition:
+        opacity 0.2s,
+        transform 0.4s;
+    flex-shrink: 0;
+}
+.lang-switch:hover .lang-globe {
+    opacity: 1;
+    transform: rotate(15deg);
+}
+.lang-switch:active .lang-globe {
+    transform: rotate(-15deg) scale(0.9);
+}
+.lang-slider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    padding: 2px;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+.lang-option {
+    position: relative;
+    z-index: 1;
+    padding: 3px 10px;
+    transition: color 0.25s;
+    user-select: none;
+}
+.lang-switch:not(.zh) .lang-option.en,
+.lang-switch.zh .lang-option.zh {
+    color: var(--text-h);
+}
+.lang-switch.zh .lang-option.en,
+.lang-switch:not(.zh) .lang-option.zh {
+    color: var(--text-mute);
+}
+.lang-slider::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    height: calc(100% - 4px);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(24, 224, 197, 0.12));
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 0;
+}
+.lang-switch.zh .lang-slider::before {
+    transform: translateX(calc(100% + 2px));
 }
 .link::after {
     content: '';
