@@ -70,6 +70,10 @@ function animateNum(el: HTMLElement, target: number, suffix: string) {
     requestAnimationFrame(tick)
 }
 onMounted(async () => {
+
+    const res = await queryNpmCountApi('@hy-app/ui')
+    stats[2].num = res.downloads
+
     statRefs.value.forEach((el, i) => {
         if (!el) return
         const io = new IntersectionObserver(entries => {
@@ -82,9 +86,6 @@ onMounted(async () => {
         })
         io.observe(el)
     })
-
-    const res = await queryNpmCountApi('@hy-app/ui')
-    stats[2].num = res.downloads
 })
 
 // 工程理念
