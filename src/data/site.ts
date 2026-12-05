@@ -9,7 +9,7 @@ export interface Social {
 
 export const socials: Social[] = [
     { label: 'GitHub', href: 'https://github.com/MrGao-hy', icon: 'GithubOutlined' },
-    { label: 'Email', href: 'mailto:2036922768@qq.com', icon: 'MailOutlined' },
+    { label: 'Email', href: 'mailto:2036902768@qq.com', icon: 'MailOutlined' },
     { label: 'QQ', href: '/', icon: 'QqOutlined' },
 ]
 
