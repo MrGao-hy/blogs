@@ -3,6 +3,8 @@ import { useRoute } from 'vue-router'
 import ParticleBg from '@/components/ParticleBg.vue'
 import AppNav from '@/components/AppNav.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import CommandPalette from '@/components/CommandPalette.vue'
+import TerminalOverlay from '@/components/TerminalOverlay.vue'
 
 const route = useRoute()
 </script>
@@ -20,6 +22,8 @@ const route = useRoute()
         </router-view>
     </main>
     <AppFooter />
+    <CommandPalette />
+    <TerminalOverlay />
 </template>
 
 <style scoped lang="scss">

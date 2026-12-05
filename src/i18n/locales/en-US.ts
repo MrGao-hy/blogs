@@ -28,8 +28,9 @@ export default {
         btnStack: 'Stack',
         btnAbout: 'About',
         statYears: 'Years of Coding',
-        statProjects: 'Projects Shipped',
+        statRepos: 'Open-source Repos',
         statDownloads: 'Weekly Downloads',
+        statStars: 'GitHub Stars',
         sectionWorks: 'My Projects',
         viewAllWorks: 'View All Works',
         sectionPrinciples: 'How I Work',
@@ -152,6 +153,22 @@ export default {
     // ===== Footer =====
     footer: {
         copy: '© {year} Crafted with Vue 3 & TypeScript',
+    },
+
+    // ===== Command Palette =====
+    palette: {
+        placeholder: 'Type a command or search…',
+        nav: 'Navigation',
+        actions: 'Actions',
+        links: 'Links',
+        screen: 'Dev Dashboard',
+        openTerminal: 'Open Terminal',
+        terminalHint: 'Easter egg — try typing "hy"',
+        switchLang: '切换到中文',
+        copyEmail: 'Copy Email',
+        copied: 'Copied to clipboard',
+        noResults: 'No matching commands',
+        hint: '↑↓ Navigate · Enter Select · ESC Close',
     },
 
     // ===== Data =====

@@ -33,4 +33,15 @@ declare namespace API {
         package: string
         start: string
     }
+
+    interface IGitHubUser {
+        login: string
+        public_repos: number
+        followers: number
+    }
+
+    interface IGitHubRepo {
+        stargazers_count: number
+        fork: boolean
+    }
 }

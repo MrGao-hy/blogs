@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, reactive, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { vReveal } from '@/directives/reveal'
@@ -6,7 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import Hero3D from '@/views/home/components/Hero3D.vue'
 import { works, timeline, stackGroups } from '@/data/site'
 import WorkCard from '@/components/WorkCard.vue'
-import { queryNpmCountApi } from '@/servers/index'
+import { queryNpmCountApi, queryGitHubUserApi, queryGitHubReposApi } from '@/servers/index'
 
 const { t, locale } = useI18n()
 
@@ -51,11 +51,12 @@ onBeforeUnmount(() => {
     clearInterval(cid)
 })
 
-// 数字滚动
+// 数字滚动（GitHub / npm 数据拉取失败时回退到默认值）
 const stats = reactive([
     { num: new Date().getFullYear() - 2021, suffix: '+', labelKey: 'home.statYears' },
-    { num: 20, suffix: '+', labelKey: 'home.statProjects' },
+    { num: 20, suffix: '+', labelKey: 'home.statRepos' },
     { num: 12, suffix: '+', labelKey: 'home.statDownloads' },
+    { num: 300, suffix: '+', labelKey: 'home.statStars' },
 ])
 const statRefs = ref<(HTMLElement | null)[]>([])
 function animateNum(el: HTMLElement, target: number, suffix: string) {
@@ -69,10 +70,25 @@ function animateNum(el: HTMLElement, target: number, suffix: string) {
     }
     requestAnimationFrame(tick)
 }
-onMounted(async () => {
+onMounted(() => {
+    queryNpmCountApi('@hy-app/ui')
+        .then(res => {
+            stats[2].num = res.downloads
+        })
+        .catch(() => {})
 
-    const res = await queryNpmCountApi('@hy-app/ui')
-    stats[2].num = res.downloads
+    // GitHub 真实数据：公开仓库数 + Stars 汇总
+    queryGitHubUserApi('MrGao-hy')
+        .then(user => {
+            stats[1].num = user.public_repos
+        })
+        .catch(() => {})
+    queryGitHubReposApi('MrGao-hy')
+        .then(repos => {
+            const stars = repos.filter(r => !r.fork).reduce((sum, r) => sum + r.stargazers_count, 0)
+            if (stars > 0) stats[3].num = stars
+        })
+        .catch(() => {})
 
     statRefs.value.forEach((el, i) => {
         if (!el) return

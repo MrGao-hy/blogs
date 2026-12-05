@@ -28,8 +28,9 @@ export default {
         btnStack: '技术栈',
         btnAbout: '关于我',
         statYears: '写代码的年头',
-        statProjects: '上线过的项目',
+        statRepos: '开源仓库',
         statDownloads: '组件库周下载',
+        statStars: 'GitHub Stars',
         sectionWorks: '我的项目',
         viewAllWorks: '看全部作品',
         sectionPrinciples: '我做事的方式',
@@ -148,6 +149,22 @@ export default {
     // ===== Footer =====
     footer: {
         copy: '© {year} Crafted with Vue 3 & TypeScript',
+    },
+
+    // ===== 命令面板 =====
+    palette: {
+        placeholder: '输入命令或搜索…',
+        nav: '导航',
+        actions: '快捷操作',
+        links: '外部链接',
+        screen: '数据大屏',
+        openTerminal: '打开终端',
+        terminalHint: '彩蛋 —— 试试连续输入 hy',
+        switchLang: 'Switch to English',
+        copyEmail: '复制邮箱',
+        copied: '已复制到剪贴板',
+        noResults: '没有匹配的命令',
+        hint: '↑↓ 选择 · Enter 确认 · ESC 关闭',
     },
 
     // ===== 数据 site.ts =====
