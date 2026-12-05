@@ -20,21 +20,21 @@ const lines = ref<Line[]>([])
 // 终端文案（按语言切换）
 const TXT: Record<string, Record<string, string>> = {
     'zh-CN': {
-        banner1: 'HY OS v6.2.0 — 个人终端已就绪',
+        banner1: '大侠厉害呀，隐藏这么深都被你发现了！',
         banner2: "输入 'help' 查看可用命令。",
-        help: "可用命令：\n  about    我是谁\n  stack    技术栈\n  works    打开作品页\n  stack页  打开技术栈页\n  contact  联系方式\n  clear    清屏\n  exit     关闭终端",
-        whoami: 'HY —— AI 全栈工程师：Vue3 / TS / 可视化 / AI 应用',
-        about: '写了 6 年多代码，前端为主、后端能写、AI 落地。开源组件库「华玥」作者，这个博客也是我手写的。',
+        help: "可用命令：\n  whoami   我是谁\n  about    关于我\n  stack    技术栈\n  works    打开作品页\n  contact  联系方式\n  clear    清屏\n  bye      关闭终端",
+        whoami: '我就是我，不一样的烟火，本爷坐不改名，叫我华玥大王（...大哥我错了，小的就是小小的切图仔，忘大哥手下留情）',
+        about: '一岁初碰代码，三岁纵横前后端，六岁登临全栈巅峰。\n左手 CV 大法，右手 AI 破局，开源组件库「华玥」作者。',
         stack: 'Vue3 · TS · UniApp · Three.js · ECharts · SpringBoot · MySQL · Redis · LangChain · PyTorch',
         contact:
             'GitHub: github.com/MrGao-hy\nEmail:  2036902768@qq.com\nCSDN:   blog.csdn.net/weixin_68340504',
-        notFound: "命令不存在：{cmd}（试试 'help'）",
         bye: 'bye, 欢迎常来玩 ~',
+        notFound: "命令不存在：{cmd}（试试 'help'）",
     },
     'en-US': {
         banner1: 'HY OS v6.2.0 — personal terminal ready',
         banner2: "Type 'help' to see available commands.",
-        help: "Available commands:\n  about    who am I\n  stack    tech stack\n  works    open works page\n  contact  contact info\n  clear    clear screen\n  exit     close terminal",
+        help: "Available commands:\n  whoami   who am I\n  about    about me\n  stack    tech stack\n  works    open works page\n  contact  contact info\n  clear    clear screen\n  exit     close terminal",
         whoami: 'HY — AI full-stack engineer: Vue3 / TS / visualization / AI apps',
         about: '6+ years of coding. Frontend first, backend capable, shipping AI apps. Author of the open-source "HY Design UI" component library — and this blog is hand-coded too.',
         stack: 'Vue3 · TS · UniApp · Three.js · ECharts · SpringBoot · MySQL · Redis · LangChain · PyTorch',
@@ -67,6 +67,8 @@ function showTerminal() {
     open.value = true
     lines.value = []
     input.value = ''
+    historyIndex = -1
+    draft = ''
     pushLine('ok', txt('banner1'))
     setTimeout(() => pushLine('out', txt('banner2')), 350)
     nextTick(() => inputEl.value?.focus())
@@ -100,15 +102,11 @@ function exec(raw: string) {
             close()
             router.push('/works')
             break
-        case 'stack页':
-        case 'stackpage':
-            close()
-            router.push('/stack')
-            break
         case 'clear':
             lines.value = []
             break
         case 'exit':
+        case 'bye':
             pushLine('ok', txt('bye'))
             setTimeout(close, 400)
             break
@@ -117,7 +115,46 @@ function exec(raw: string) {
     }
 }
 
+// 命令历史：↑/↓ 键切换，↓ 越过最新一条后恢复上翻前的输入
+const history: string[] = []
+let historyIndex = -1
+let draft = ''
+
+function setHistoryInput(value: string) {
+    input.value = value
+    nextTick(() => {
+        const el = inputEl.value
+        if (el) el.setSelectionRange(el.value.length, el.value.length)
+    })
+}
+
+function historyPrev() {
+    if (!history.length) return
+    if (historyIndex === -1) {
+        draft = input.value
+        historyIndex = history.length - 1
+    } else if (historyIndex > 0) {
+        historyIndex--
+    }
+    setHistoryInput(history[historyIndex])
+}
+
+function historyNext() {
+    if (historyIndex === -1) return
+    historyIndex++
+    if (historyIndex >= history.length) {
+        historyIndex = -1
+        setHistoryInput(draft)
+    } else {
+        setHistoryInput(history[historyIndex])
+    }
+}
+
 function submit() {
+    const trimmed = input.value.trim()
+    if (trimmed && history[history.length - 1] !== trimmed) history.push(trimmed)
+    historyIndex = -1
+    draft = ''
     exec(input.value)
     input.value = ''
 }
@@ -135,6 +172,7 @@ function onGlobalKeydown(e: KeyboardEvent) {
     if (/^[a-zA-Z]$/.test(e.key)) {
         buffer = (buffer + e.key.toLowerCase()).slice(-4)
         if (buffer.endsWith('hy')) {
+            e.preventDefault() // 阻止触发序列的最后一个字符落进终端输入框
             buffer = ''
             showTerminal()
         }
@@ -181,6 +219,8 @@ onBeforeUnmount(() => {
                                 spellcheck="false"
                                 autocomplete="off"
                                 @keydown.enter.prevent="submit"
+                                @keydown.up.prevent="historyPrev"
+                                @keydown.down.prevent="historyNext"
                             />
                         </div>
                     </div>
