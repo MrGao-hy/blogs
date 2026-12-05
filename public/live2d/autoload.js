@@ -31,39 +31,48 @@ function loadExternalResource(url, type) {
     })
 }
 
-;(async () => {
-    // If you are concerned about display issues on mobile devices, you can use screen.width to determine whether to load
-    // 如果担心手机上显示效果不佳，可以根据屏幕宽度来判断是否加载
-    // if (screen.width < 768) return;
+;(function () {
+    // 手机上不加载看板娘，避免占用性能
+    if (screen.width < 768) return
 
-    // Avoid cross-origin issues with image resources
-    // 避免图片资源跨域问题
-    const OriginalImage = window.Image
-    window.Image = function (...args) {
-        const img = new OriginalImage(...args)
-        img.crossOrigin = 'anonymous'
-        return img
+    // 桌面端延迟到浏览器空闲时再加载，避免抢占首屏资源
+    const schedule =
+        'requestIdleCallback' in window
+            ? cb => requestIdleCallback(cb, { timeout: 3000 })
+            : cb => setTimeout(cb, 1800)
+
+    async function loadWidget() {
+        // Avoid cross-origin issues with image resources
+        // 避免图片资源跨域问题
+        const OriginalImage = window.Image
+        window.Image = function (...args) {
+            const img = new OriginalImage(...args)
+            img.crossOrigin = 'anonymous'
+            return img
+        }
+        window.Image.prototype = OriginalImage.prototype
+        // Load waifu.css and waifu-tips.js
+        // 加载 waifu.css 和 waifu-tips.js
+        await Promise.all([
+            loadExternalResource(live2d_path + 'waifu.css', 'css'),
+            loadExternalResource(live2d_path + 'waifu-tips.js', 'js'),
+        ])
+        // For detailed usage of configuration options, see README.en.md
+        // 配置选项的具体用法见 README.md
+        initWidget({
+            waifuPath: live2d_path + 'waifu-tips.json',
+            // cdnPath: 'https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/',
+            cubism2Path: live2d_path + 'live2d.min.js',
+            cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
+            tools: ['hitokoto', 'switch-model', 'switch-texture', 'photo', 'quit'],
+            logLevel: 'warn',
+            drag: false,
+            modelId: 2,
+            modelTexturesId: 14,
+        })
     }
-    window.Image.prototype = OriginalImage.prototype
-    // Load waifu.css and waifu-tips.js
-    // 加载 waifu.css 和 waifu-tips.js
-    await Promise.all([
-        loadExternalResource(live2d_path + 'waifu.css', 'css'),
-        loadExternalResource(live2d_path + 'waifu-tips.js', 'js'),
-    ])
-    // For detailed usage of configuration options, see README.en.md
-    // 配置选项的具体用法见 README.md
-    initWidget({
-        waifuPath: live2d_path + 'waifu-tips.json',
-        // cdnPath: 'https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/',
-        cubism2Path: live2d_path + 'live2d.min.js',
-        cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
-        tools: ['hitokoto', 'switch-model', 'switch-texture', 'photo', 'quit'],
-        logLevel: 'warn',
-        drag: false,
-        modelId: 2,
-        modelTexturesId: 14,
-    })
+
+    schedule(loadWidget)
 })()
 
 console.log(
