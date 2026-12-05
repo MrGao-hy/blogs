@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useI18n } from 'vue-i18n'
+import i18n from '@/i18n'
 
 const routes: RouteRecordRaw[] = [
     {
@@ -67,8 +67,8 @@ router.afterEach(to => {
     const base = 'HY · Blog'
     const titleKey = to.meta.titleKey as string | undefined
     if (titleKey) {
-        const { t } = useI18n()
-        document.title = `${t(titleKey)} | ${base}`
+        // afterEach 不在 setup 上下文内，使用全局 i18n 实例而非 useI18n()
+        document.title = `${i18n.global.t(titleKey)} | ${base}`
     } else {
         document.title = base
     }
