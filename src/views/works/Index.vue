@@ -8,7 +8,6 @@ import WorkCard from '@/components/WorkCard.vue'
 const { t } = useI18n()
 const defaultAll = computed(() => t('common.all'))
 const filter = ref(defaultAll.value)
-console.log(works)
 
 const tags = computed(() => [defaultAll.value, ...Array.from(new Set(works.map(w => w.tag)))])
 const filtered = ref(works)
