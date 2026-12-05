@@ -1,6 +1,5 @@
 // 引入 axios 核心库
 import axios, { type AxiosRequestConfig } from 'axios'
-import { notification } from 'ant-design-vue'
 
 // 1. 创建 axios 实例（核心：避免污染全局 axios）
 const service = axios.create({
@@ -63,8 +62,7 @@ service.interceptors.response.use(
             window.location.href = '/login'
         } else {
             // 业务错误（如参数错误、权限不足）
-            // ElMessage.error(msg || '请求失败');
-            notification.error({ message })
+            console.warn('[request]', message || '请求失败')
             return Promise.reject(new Error(message || '请求失败'))
         }
     },
@@ -96,7 +94,7 @@ service.interceptors.response.use(
                 errorMsg = error.message || '网络异常，请稍后重试'
         }
 
-        notification.error({ message: errorMsg })
+        console.warn('[request]', errorMsg || error.message)
         return Promise.reject(error)
     }
 )

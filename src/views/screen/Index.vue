@@ -2,7 +2,23 @@
 import { onMounted, onBeforeUnmount, ref, reactive, nextTick, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Globe3D from '@/views/screen/components/Globe3D.vue'
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { LineChart, BarChart, RadarChart, GaugeChart, PieChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+// 按需注册，避免全量引入 echarts
+echarts.use([
+    LineChart,
+    BarChart,
+    RadarChart,
+    GaugeChart,
+    PieChart,
+    GridComponent,
+    TooltipComponent,
+    LegendComponent,
+    CanvasRenderer,
+])
 
 const { t, locale } = useI18n()
 
@@ -26,7 +42,7 @@ const gaugeEl = ref<HTMLElement | null>(null)
 const donutEl = ref<HTMLElement | null>(null)
 const rankEl = ref<HTMLElement | null>(null)
 
-const instances: echarts.ECharts[] = []
+const instances: ReturnType<typeof echarts.init>[] = []
 
 // 数字递增动画
 function animateNumber(item: { value: number; target: number }, duration = 2000) {
@@ -69,7 +85,8 @@ const C = {
 function initCharts() {
     // ---- 趋势折线图 ----
     const trend = echarts.init(trendEl.value!)
-    const trendMonths = t('screen.months')
+    // months 是数组型 i18n 消息，t() 无法直接取，逐项索引取值
+    const trendMonths = Array.from({ length: 12 }, (_, i) => t(`screen.months.${i}`))
     trend.setOption({
         tooltip: {
             trigger: 'axis',
