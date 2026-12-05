@@ -28,9 +28,9 @@ export const works: Work[] = [
         title: 'data.works.work1Title',
         tag: 'data.works.workTag1',
         desc: 'data.works.work1Desc',
-        tech: ['Vue3', 'FastAPI', 'LangChain', 'PgVector'],
-        link: '#',
-        cover: 'linear-gradient(135deg,#00e5ff,#18e0c5)',
+        tech: ['Dify', 'MCP', 'PgVector', 'LLM'],
+        link: 'http://60.168.129.9:2900/chat/JSllX0FsUuyFa40b',
+        cover: '/work_1.png',
         icon: 'brain',
     },
     {

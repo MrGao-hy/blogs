@@ -129,7 +129,7 @@ export default {
         aiProject: 'AI',
         backendProject: 'Backend',
         otherProject: 'Other',
-        rankWork1: 'Enterprise Knowledge QA',
+        rankWork1: 'AI Knowledge QA',
         rankWork2: 'HY Design UI',
         rankWork3: 'Real-Time Dashboard',
         rankWork4: 'Distributed Task Scheduler',
@@ -157,11 +157,11 @@ export default {
     // ===== Data =====
     data: {
         works: {
-            workTag1: 'Full-Stack / AI',
+            workTag1: 'AI / Live Demo',
             workTag2: 'Frontend / Mobile / Components',
-            work1Title: 'Enterprise Knowledge QA',
+            work1Title: 'AI Knowledge QA',
             work1Desc:
-                'A RAG Q&A system for the internal support team. Integrated with Feishu Docs and Confluence, chunked 120K knowledge entries, reduced first-token latency to under 800ms, and decreased average ticket handling time by 34% post-launch.',
+                'A RAG knowledge-base Q&A system built on the Dify platform, integrated with Feishu Docs and Confluence, chunking 120K entries with citation tracing and multi-turn dialogue. First-token latency under 800ms, average ticket handling time down 34% post-launch — click to try it live.',
             work2Title: 'Real-Time Data Dashboard',
             work2Desc:
                 'A war-room dashboard for Double 11. ECharts 3D China map + Three.js particles, WebSocket streaming, stable for 72 hours without frame drops, peak throughput 4000+ QPS.',

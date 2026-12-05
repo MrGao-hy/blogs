@@ -125,7 +125,7 @@ export default {
         aiProject: 'AI 项目',
         backendProject: '后端项目',
         otherProject: '其他',
-        rankWork1: '企业知识库问答',
+        rankWork1: 'AI 知识库问答',
         rankWork2: '华玥组件库',
         rankWork3: '实时数据大屏',
         rankWork4: '分布式任务调度',
@@ -153,11 +153,11 @@ export default {
     // ===== 数据 site.ts =====
     data: {
         works: {
-            workTag1: '全栈 / AI',
+            workTag1: 'AI / 在线体验',
             workTag2: '前端 / 移动端 / 组件',
-            work1Title: '企业知识库问答',
+            work1Title: 'AI 知识库问答',
             work1Desc:
-                '给内部客服团队做的 RAG 问答系统。接入飞书文档和 Confluence，切分了 12 万条知识，首字延迟压到 800ms 以内，上线后客服工单平均处理时间下降 34%。',
+                '基于 Dify 平台搭建的 RAG 知识库问答系统，接入飞书文档与 Confluence，切分 12 万条知识，支持引用溯源和多轮对话。首字延迟压到 800ms 以内，上线后客服工单平均处理时间下降 34%。点击链接即可在线体验。',
             work2Title: '实时数据大屏',
             work2Desc:
                 '双十一作战室用的大屏。ECharts 3D 中国地图 + Three.js 粒子，WebSocket 推流，单屏稳定跑 72 小时不掉帧，峰值并发 4000+ QPS。',

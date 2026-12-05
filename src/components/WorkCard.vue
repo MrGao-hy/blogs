@@ -15,7 +15,7 @@ defineProps<{
 <template>
     <article v-reveal class="glass-card work" :style="{ transitionDelay: index * 0.06 + 's' }">
         <div class="work-cover">
-            <a-image :src="work.cover"></a-image>
+            <a-image :src="work.cover" width="100%" height="100%"></a-image>
             <span class="work-tag">{{ t(work.tag) }}</span>
         </div>
         <div class="work-body">
@@ -99,7 +99,6 @@ defineProps<{
     border: 1px solid var(--border);
     padding: 3px 9px;
     border-radius: 6px;
-    font-family: var(--mono);
 }
 .work-link {
     color: var(--accent);
